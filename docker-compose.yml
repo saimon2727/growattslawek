@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  growattslawek:
+    build: .
+    container_name: growattslawek
+    restart: unless-stopped
+    ports:
+      - "${GROWATT_PORT:-5279}:5279/tcp"
+    environment:
+      # Growatt Server Settings
+      - GROWATT_PORT=5279
+      - GROWATT_FORWARD_ENABLED=${GROWATT_FORWARD_ENABLED:-true}
+      - GROWATT_FORWARD_HOST=${GROWATT_FORWARD_HOST:-server.growatt.com}
+      - GROWATT_FORWARD_PORT=${GROWATT_FORWARD_PORT:-5279}
+      
+      # MQTT Settings
+      - MQTT_HOST=${MQTT_HOST:-homeassistant.local}
+      - MQTT_PORT=${MQTT_PORT:-1883}
+      - MQTT_USERNAME=${MQTT_USERNAME:-}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:-}
+      - MQTT_CLIENT_ID=${MQTT_CLIENT_ID:-growattslawek}
+      - MQTT_TOPIC_PREFIX=${MQTT_TOPIC_PREFIX:-growatt}
+      - MQTT_DISCOVERY_PREFIX=${MQTT_DISCOVERY_PREFIX:-homeassistant}
+      
+      # Home Assistant
+      - HA_DISCOVERY_ENABLED=${HA_DISCOVERY_ENABLED:-true}
+      
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TZ=${TZ:-Europe/Warsaw}
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    networks:
+      - growatt_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.connect(('localhost', 5279)); s.close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  growatt_net:
+    driver: bridge

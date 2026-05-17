@@ -1,0 +1,25 @@
+# growattslawek configuration file
+# Environment variables override these settings
+
+growatt:
+  port: 5279
+  forward_enabled: true
+  forward_host: "server.growatt.com"
+  forward_port: 5279
+
+mqtt:
+  host: "homeassistant.local"
+  port: 1883
+  username: ""
+  password: ""
+  client_id: "growattslawek"
+  topic_prefix: "growatt"
+  discovery_prefix: "homeassistant"
+  keepalive: 60
+  qos: 1
+  retain: true
+
+ha:
+  discovery_enabled: true
+
+log_level: "INFO"
